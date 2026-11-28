@@ -104,6 +104,7 @@ function ArticlePage() {
             alt={article.title}
             width={768}
             height={432}
+            decoding="async"
             className="mt-8 aspect-video w-full rounded-2xl object-cover"
           />
         )}

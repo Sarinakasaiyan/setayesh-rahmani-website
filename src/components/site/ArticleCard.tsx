@@ -24,6 +24,7 @@ export function ArticleCard({ article }: { article: Article }) {
               src={articleImage(article.image_url) ?? undefined}
               alt={article.title}
               loading="lazy"
+              decoding="async"
               width={640}
               height={360}
               className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
