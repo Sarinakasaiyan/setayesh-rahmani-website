@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider } from "../lib/theme";
 import { Toaster } from "@/components/ui/sonner";
+import { setSupabaseRuntimeConfig } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -74,6 +75,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: () => ({
+    supabaseUrl: typeof process !== "undefined" ? process.env["SUPABASE_URL"] : undefined,
+    supabasePublishableKey:
+      typeof process !== "undefined" ? process.env["SUPABASE_PUBLISHABLE_KEY"] : undefined,
+  }),
+  staleTime: Infinity,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -133,6 +140,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const runtimeConfig = Route.useLoaderData();
+  setSupabaseRuntimeConfig({
+    url: runtimeConfig.supabaseUrl,
+    publishableKey: runtimeConfig.supabasePublishableKey,
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
