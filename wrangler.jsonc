@@ -1,0 +1,7 @@
+{
+  "name": "setayesh-rahmani-website",
+  "vars": {
+    "SUPABASE_URL": "https://ihjztmhxombegxrtlqtu.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_WHi7l6sF54aKRlop-MH0kg_E-bLNanb"
+  }
+}

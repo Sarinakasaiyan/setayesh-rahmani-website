@@ -116,6 +116,8 @@ function HomePage() {
                   alt="ستایش رحمانی"
                   width={256}
                   height={256}
+                  fetchPriority="high"
+                  decoding="async"
                   className="size-full object-cover"
                 />
               ) : (

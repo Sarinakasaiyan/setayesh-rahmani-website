@@ -10,8 +10,7 @@ export const getRouter = () => {
           !(
             error instanceof Error &&
             error.message.startsWith("Missing Supabase environment variable")
-          ) &&
-          failureCount < 2,
+          ) && failureCount < 2,
       },
     },
   });

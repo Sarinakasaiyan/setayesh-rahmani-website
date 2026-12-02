@@ -68,6 +68,7 @@ function AboutPage() {
                       alt={about.data.full_name}
                       width={144}
                       height={144}
+                      decoding="async"
                       className="size-full object-cover"
                     />
                   ) : (
