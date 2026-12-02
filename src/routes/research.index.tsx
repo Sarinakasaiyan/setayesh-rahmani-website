@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getPublishedArticles, getCategories } from "@/lib/data";
+import { STATIC_ARTICLE_CATEGORIES } from "@/lib/static-articles";
 
 export const Route = createFileRoute("/research/")({
   validateSearch: (search: Record<string, unknown>): { category?: string } =>
@@ -72,6 +73,12 @@ function ResearchPage() {
   }, [articles.data, category, search, sort]);
 
   const shown = filtered.slice(0, visible);
+  const categoryOptions = [
+    ...(categories.data ?? []),
+    ...STATIC_ARTICLE_CATEGORIES.filter(
+      (local) => !(categories.data ?? []).some((category) => category.slug === local.slug),
+    ),
+  ];
 
   return (
     <SiteLayout>
@@ -106,7 +113,7 @@ function ResearchPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">همه دسته‌ها</SelectItem>
-              {(categories.data ?? []).map((c) => (
+              {categoryOptions.map((c) => (
                 <SelectItem key={c.id} value={c.slug}>
                   {c.name}
                 </SelectItem>

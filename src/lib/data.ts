@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import brainImage from "@/assets/neuroscience.jpg";
 import learningImage from "@/assets/deep-learning.jpg";
 import computationalImage from "@/assets/computational.jpg";
+import { STATIC_ARTICLES } from "@/lib/static-articles";
 
 export function articleImage(value: string | null): string | null {
   const assets: Record<string, string> = {
@@ -106,41 +107,58 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getPublishedArticles(): Promise<Article[]> {
-  const { data, error } = await supabase
-    .from("articles")
-    .select("*, categories(id, name, slug)")
-    .eq("published", true)
-    .order("published_at", { ascending: false });
-  if (error) throw error;
-  return data as Article[];
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select("*, categories(id, name, slug)")
+      .eq("published", true)
+      .order("published_at", { ascending: false });
+    if (error) throw error;
+
+    // Local editorial articles keep the public site usable without Supabase.
+    // A database article with the same slug takes precedence when present.
+    const bySlug = new Map(STATIC_ARTICLES.map((article) => [article.slug, article]));
+    for (const article of (data ?? []) as Article[]) bySlug.set(article.slug, article);
+    return [...bySlug.values()].sort((a, b) =>
+      (b.published_at ?? "").localeCompare(a.published_at ?? ""),
+    );
+  } catch (error) {
+    console.error("Could not load database articles; showing local articles instead.", error);
+    return STATIC_ARTICLES;
+  }
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
-  const { data, error } = await supabase
-    .from("articles")
-    .select("*, categories(id, name, slug)")
-    .eq("slug", slug)
-    .eq("published", true)
-    .maybeSingle();
-  if (error) throw error;
-  return data as Article | null;
+  try {
+    const { data, error } = await supabase
+      .from("articles")
+      .select("*, categories(id, name, slug)")
+      .eq("slug", slug)
+      .eq("published", true)
+      .maybeSingle();
+    if (error) throw error;
+    return (
+      (data as Article | null) ?? STATIC_ARTICLES.find((article) => article.slug === slug) ?? null
+    );
+  } catch (error) {
+    const localArticle = STATIC_ARTICLES.find((article) => article.slug === slug);
+    if (localArticle) {
+      console.error("Could not load database article; showing the local article instead.", error);
+      return localArticle;
+    }
+    throw error;
+  }
 }
 
 export async function getRelatedArticles(
   categoryId: string | null,
   excludeId: string,
 ): Promise<Article[]> {
-  let query = supabase
-    .from("articles")
-    .select("*, categories(id, name, slug)")
-    .eq("published", true)
-    .neq("id", excludeId)
-    .order("published_at", { ascending: false })
-    .limit(3);
-  if (categoryId) query = query.eq("category_id", categoryId);
-  const { data, error } = await query;
-  if (error) throw error;
-  return data as Article[];
+  const articles = await getPublishedArticles();
+  return articles
+    .filter((article) => article.id !== excludeId)
+    .filter((article) => !categoryId || article.category_id === categoryId)
+    .slice(0, 3);
 }
 
 export async function getAwards(): Promise<Award[]> {
