@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { GraduationCap, Briefcase, Sparkles, UserRound, Award, FlaskConical } from "lucide-react";
+import { GraduationCap, Briefcase, Sparkles, Award, FlaskConical } from "lucide-react";
 import { ProfileLinks } from "@/components/site/ProfileLinks";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { EmptyState, ErrorState } from "@/components/site/States";
@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DEFAULT_INSTAGRAM_URL } from "@/lib/profile";
+import aboutPortrait from "../../image/B72337D4-B49B-4DF7-8D81-532F0DB0CEC0.jpeg";
 import {
   getAbout,
   getAwards,
@@ -63,18 +64,14 @@ function AboutPage() {
             <section className="mt-8 overflow-hidden border-b border-border">
               <CardContent className="flex flex-col items-center gap-6 p-8 md:flex-row md:items-start">
                 <div className="flex size-36 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted">
-                  {about.data.image_url ? (
-                    <img
-                      src={about.data.image_url}
-                      alt={about.data.full_name}
-                      width={144}
-                      height={144}
-                      decoding="async"
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <UserRound className="size-16 text-muted-foreground" />
-                  )}
+                  <img
+                    src={about.data.image_url || aboutPortrait}
+                    alt={about.data.full_name}
+                    width={144}
+                    height={144}
+                    decoding="async"
+                    className="size-full object-cover"
+                  />
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-foreground">{about.data.full_name}</h2>

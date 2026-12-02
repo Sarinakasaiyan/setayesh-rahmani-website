@@ -5,7 +5,6 @@ import {
   Mail,
   Award,
   FlaskConical,
-  UserRound,
   Brain,
   Network,
   Cpu,
@@ -19,6 +18,7 @@ import { FeaturedCategory } from "@/components/site/FeaturedCategory";
 import { AcademicJourney } from "@/components/site/AcademicJourney";
 import { buildJourney } from "@/lib/journey";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import heroPortrait from "../../image/37459495-A76B-4C95-93EF-008B825A4EB0.jpeg";
 import { ArticleCard } from "@/components/site/ArticleCard";
 import { ArticleCardSkeleton, EmptyState } from "@/components/site/States";
 import { Button } from "@/components/ui/button";
@@ -110,19 +110,15 @@ function HomePage() {
           </div>
           <div className="animate-fade-up shrink-0" style={{ animationDelay: "0.15s" }}>
             <div className="glass flex size-52 items-center justify-center overflow-hidden rounded-3xl shadow-xl md:size-64">
-              {about.data?.image_url ? (
-                <img
-                  src={about.data.image_url}
-                  alt="ستایش رحمانی"
-                  width={256}
-                  height={256}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="size-full object-cover"
-                />
-              ) : (
-                <UserRound className="size-24 text-muted-foreground" />
-              )}
+              <img
+                src={about.data?.image_url || heroPortrait}
+                alt="ستایش رحمانی"
+                width={256}
+                height={256}
+                fetchPriority="high"
+                decoding="async"
+                className="size-full object-cover"
+              />
             </div>
           </div>
         </div>
