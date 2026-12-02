@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const DEFAULT_INSTAGRAM_URL = "https://www.instagram.com/setaayeshrahmani/";
+
 export const profileNetworks = [
   { key: "scholar", label: "Google Scholar" },
   { key: "researchgate", label: "ResearchGate" },

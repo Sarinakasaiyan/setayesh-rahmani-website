@@ -3,13 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { getSettings, getAbout } from "@/lib/data";
-import { safeProfileLink } from "@/lib/profile";
+import { DEFAULT_INSTAGRAM_URL, safeProfileLink } from "@/lib/profile";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const { data: about } = useQuery({ queryKey: ["about"], queryFn: getAbout });
   const instagram =
-    safeProfileLink("instagram", about?.social_links?.["instagram"] ?? "") ?? undefined;
+    safeProfileLink("instagram", about?.social_links?.["instagram"] ?? "") ??
+    DEFAULT_INSTAGRAM_URL;
   return (
     <div className="flex min-h-screen flex-col">
       <Header />

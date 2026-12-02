@@ -7,6 +7,7 @@ import { EmptyState, ErrorState } from "@/components/site/States";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DEFAULT_INSTAGRAM_URL } from "@/lib/profile";
 import {
   getAbout,
   getAwards,
@@ -87,7 +88,9 @@ function AboutPage() {
               </CardContent>
             </section>
             <div className="mt-6">
-              <ProfileLinks links={about.data.social_links} />
+              <ProfileLinks
+                links={{ instagram: DEFAULT_INSTAGRAM_URL, ...about.data.social_links }}
+              />
             </div>
             <dl className="mt-8 grid grid-cols-3 gap-4 border-y border-border py-6">
               {[

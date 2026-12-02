@@ -71,7 +71,7 @@ export function Footer({
               className="mt-3 flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <Instagram className="size-4" aria-label="لوگوی اینستاگرام" />
-              <span dir="ltr">Instagram</span>
+              <span dir="ltr">@setaayeshrahmani</span>
             </a>
           )}
         </div>
