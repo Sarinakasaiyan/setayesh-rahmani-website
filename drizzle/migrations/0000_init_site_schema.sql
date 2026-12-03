@@ -191,5 +191,5 @@ insert into public.research_activities (title, description, date) values
 insert into public.site_settings (key, value) values
   ('site_title', 'ستایش رحمانی'),
   ('site_description', 'وب‌سایت شخصی، آموزشی و پژوهشی ستایش رحمانی'),
-  ('contact_email', 'contact@example.com'),
+  ('contact_email', 'setayeshrahmani1996@gmail.com'),
   ('hero_subtitle', 'پژوهشگر و مدرس دانشگاه');

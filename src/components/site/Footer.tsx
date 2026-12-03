@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { GraduationCap, Instagram, Mail } from "lucide-react";
 
+const CONTACT_EMAIL = "setayeshrahmani1996@gmail.com";
+
 export function Footer({
-  email,
   instagram,
 }: {
-  email?: string | undefined;
   instagram?: string | undefined;
 }) {
   return (
@@ -54,15 +54,13 @@ export function Footer({
         </div>
         <div>
           <h3 className="font-semibold text-foreground">ارتباط</h3>
-          {email && (
-            <a
-              href={`mailto:${email}`}
-              className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Mail className="size-4" />
-              <span dir="ltr">{email}</span>
-            </a>
-          )}
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Mail className="size-4" />
+            <span dir="ltr">{CONTACT_EMAIL}</span>
+          </a>
           {instagram && (
             <a
               href={instagram}
