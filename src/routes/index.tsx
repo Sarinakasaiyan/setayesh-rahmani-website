@@ -62,6 +62,10 @@ function HomePage() {
 
   const categories = useQuery({ queryKey: ["categories"], queryFn: getCategories });
   const categoryIcons = [Brain, Cpu, Network, Layers, Scan, Activity];
+  const featuredCategories = (categories.data ?? [])
+    .filter((category) => category.featured)
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .slice(0, 6);
   const latestArticles = (articles.data ?? []).slice(0, 3);
   const milestones = buildJourney(
     about.data,
@@ -73,17 +77,18 @@ function HomePage() {
   return (
     <SiteLayout>
       {/* Hero */}
-      <section className="relative isolate overflow-hidden">
+      <section className="hero-scene relative isolate overflow-hidden">
         <NeuralCanvas />
-        <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center gap-10 px-4 py-16 md:flex-row md:py-24">
-          <div className="animate-fade-up flex-1 text-center md:text-right">
-            <span className="inline-block rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-foreground">
+        <div className="hero-content relative z-10 mx-auto flex max-w-6xl flex-col items-center gap-10 px-4 py-16 text-center md:flex-row md:justify-between md:gap-12 md:py-20 md:text-right">
+          <div className="hero-copy animate-fade-up flex-1">
+            <span className="hero-eyebrow inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold">
+              <span className="hero-eyebrow__dot" aria-hidden="true" />
               {about.data?.tagline ?? "پژوهشگر و مدرس دانشگاه"}
             </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-tight text-foreground md:text-5xl">
-              ستایش رحمانی
+            <h1 className="hero-title mt-5 text-4xl font-extrabold leading-tight text-foreground md:text-6xl">
+              ستایش <span>رحمانی</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-xl text-base leading-8 text-muted-foreground md:mx-0">
+            <p className="mx-auto mt-5 max-w-xl text-base leading-8 text-muted-foreground md:mx-0 md:text-lg md:leading-9">
               {about.data?.short_bio
                 ? about.data.short_bio
                 : about.data?.bio
@@ -91,7 +96,7 @@ function HomePage() {
                   : "معرفی فعالیت‌های علمی، مقالات پژوهشی و دستاوردهای آکادمیک."}
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
-              <Button asChild size="lg" className="gap-2">
+              <Button asChild size="lg" className="hero-primary-button gap-2">
                 <Link to="/research">
                   مشاهده پژوهش‌ها
                   <ArrowLeft className="size-4" />
@@ -107,36 +112,71 @@ function HomePage() {
                 <Link to="/quiz">آزمون آنلاین</Link>
               </Button>
             </div>
+            {(articles.data || categories.data) && (
+              <div className="hero-stats mt-9 flex flex-wrap justify-center gap-x-8 gap-y-4 md:justify-start">
+                {articles.data && (
+                  <div className="hero-stat">
+                    <strong>{articles.data.length.toLocaleString("fa-IR")}</strong>
+                    <span>مقالهٔ پژوهشی</span>
+                  </div>
+                )}
+                {categories.data && (
+                  <div className="hero-stat">
+                    <strong>{featuredCategories.length.toLocaleString("fa-IR")}</strong>
+                    <span>حوزهٔ پژوهشی</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-          <div className="animate-fade-up shrink-0" style={{ animationDelay: "0.15s" }}>
-            <div className="glass flex size-52 items-center justify-center overflow-hidden rounded-3xl shadow-xl md:size-64">
-              <img
-                src={about.data?.image_url || heroPortrait}
-                alt="ستایش رحمانی"
-                width={256}
-                height={256}
-                fetchPriority="high"
-                decoding="async"
-                className="size-full object-cover"
-              />
+          <div className="hero-visual-column animate-fade-up shrink-0" style={{ animationDelay: "0.15s" }}>
+            <div className="hero-visual-stage">
+              <div className="hero-orbit hero-orbit--outer" aria-hidden="true" />
+              <div className="hero-orbit hero-orbit--inner" aria-hidden="true" />
+              <span className="hero-orbit-dot hero-orbit-dot--one" aria-hidden="true" />
+              <span className="hero-orbit-dot hero-orbit-dot--two" aria-hidden="true" />
+              <div className="hero-profile-card">
+                <img
+                  src={about.data?.image_url || heroPortrait}
+                  alt="ستایش رحمانی"
+                  width={320}
+                  height={320}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="size-full object-cover"
+                />
+              </div>
+              {featuredCategories[0] && (
+                <div className="hero-topic-chip">
+                  <span className="hero-topic-chip__icon" aria-hidden="true">
+                    <Activity className="size-4" />
+                  </span>
+                  <span>
+                    <small>حوزهٔ پژوهشی</small>
+                    <strong>{featuredCategories[0].name}</strong>
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
+        <a className="hero-scroll-cue" href="#research-areas">
+          <span>برای کشف بیشتر اسکرول کنید</span>
+          <span className="hero-scroll-cue__track" aria-hidden="true">
+            <span />
+          </span>
+        </a>
       </section>
 
       <ScrollReveal>
-        <section className="mx-auto max-w-6xl px-4 py-10">
+        <section id="research-areas" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-10">
           <h2 className="mb-6 text-2xl font-bold">حوزه‌های پژوهشی</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(categories.data ?? [])
-              .filter((c) => c.featured)
-              .sort((a, b) => a.sort_order - b.sort_order)
-              .slice(0, 6)
-              .map((c, i) => (
-                <ScrollReveal key={c.id}>
-                  <FeaturedCategory category={c} icon={categoryIcons[i] ?? Brain} />
-                </ScrollReveal>
-              ))}
+            {featuredCategories.map((c, i) => (
+              <ScrollReveal key={c.id}>
+                <FeaturedCategory category={c} icon={categoryIcons[i] ?? Brain} />
+              </ScrollReveal>
+            ))}
           </div>
         </section>
       </ScrollReveal>

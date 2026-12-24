@@ -131,6 +131,7 @@ export function NeuralCanvas() {
       frame = requestAnimationFrame(tick);
     };
     const sync = () => {
+      updateScroll();
       cancelAnimationFrame(frame);
       frame = 0;
       paint();
@@ -173,9 +174,16 @@ export function NeuralCanvas() {
       paint();
     };
     const updateScroll = () => {
-      if (motion.matches) return;
       const rect = host.getBoundingClientRect();
-      scrollProgress = Math.min(1, Math.max(0, -rect.top / Math.max(rect.height, 1)));
+      scrollProgress = motion.matches
+        ? 0
+        : Math.min(1, Math.max(0, -rect.top / Math.max(rect.height, 1)));
+      host.style.setProperty("--hero-scroll-progress", String(scrollProgress));
+      host.style.setProperty("--hero-scroll-y", `${-scrollProgress * 20}px`);
+      host.style.setProperty("--hero-scroll-tilt", `${scrollProgress * 7}deg`);
+      host.style.setProperty("--hero-scroll-scale", String(1 - scrollProgress * 0.04));
+      host.style.setProperty("--hero-orbit-rotation", `${scrollProgress * 48}deg`);
+      host.style.setProperty("--hero-orbit-reverse", `${-scrollProgress * 32}deg`);
     };
     const theme = () => {
       ink = getComputedStyle(canvas).getPropertyValue("--neural-ink").trim();
