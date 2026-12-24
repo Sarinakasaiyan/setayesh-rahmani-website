@@ -5,13 +5,32 @@ import learningImage from "@/assets/deep-learning.jpg";
 import computationalImage from "@/assets/computational.jpg";
 import precisionFmriImage from "@/assets/precision-fmri.jpg";
 import scalpEegImage from "@/assets/scalp-eeg.jpg";
+import qualitativeAnalysisImage from "@/assets/qualitative-analysis.jpg";
+import researchMethodsImage from "@/assets/research-methods.jpg";
 import { STATIC_ARTICLES } from "@/lib/static-articles";
 
 export function articleImage(
   value: string | null,
   categorySlug?: string | null,
   title?: string,
+  slug?: string,
 ): string {
+  const articleAssets: Record<string, string> = {
+    "how-brain-learns-from-experience": brainImage,
+    "how-deep-learning-finds-patterns": learningImage,
+    "computational-neuroscience-models-and-brain": computationalImage,
+    "individualized-brain-networks-in-childhood": precisionFmriImage,
+    "what-scalp-eeg-can-reveal-about-deep-brain": scalpEegImage,
+    "qualitative-data-analysis": qualitativeAnalysisImage,
+  };
+  if (slug && articleAssets[slug]) return articleAssets[slug];
+
+  const titleText = (title ?? "").toLowerCase();
+  if (titleText.includes("مقاله نمونه") || titleText.includes("مبانی روش تحقیق")) {
+    return researchMethodsImage;
+  }
+  if (titleText.includes("تحلیل داده‌های کیفی")) return qualitativeAnalysisImage;
+
   const assets: Record<string, string> = {
     "asset:neuroscience": brainImage,
     "asset:deep-learning": learningImage,
@@ -26,6 +45,20 @@ export function articleImage(
   if (/computational|تحلیل داده|روش تحقیق|محاسباتی|مدل/.test(topic)) return computationalImage;
   if (/neuroscience|brain|مغز|عصب/.test(topic)) return brainImage;
   return computationalImage;
+}
+
+function completeShortArticle(article: Article): Article {
+  const editorial =
+    STATIC_ARTICLES.find((candidate) => candidate.slug === article.slug) ??
+    STATIC_ARTICLES.find((candidate) => candidate.title === article.title);
+  if (!editorial || (article.content?.trim().length ?? 0) >= 500) return article;
+
+  return {
+    ...article,
+    excerpt: editorial.excerpt ?? article.excerpt,
+    content: editorial.content,
+    ...(editorial.source ? { source: editorial.source } : {}),
+  };
 }
 
 export type Category = {
@@ -132,8 +165,17 @@ export async function getPublishedArticles(): Promise<Article[]> {
 
     // Local editorial articles keep the public site usable without Supabase.
     // A database article with the same slug takes precedence when present.
-    const bySlug = new Map(STATIC_ARTICLES.map((article) => [article.slug, article]));
-    for (const article of (data ?? []) as Article[]) bySlug.set(article.slug, article);
+    const databaseArticles = (data ?? []) as Article[];
+    const databaseTitles = new Set(databaseArticles.map((article) => article.title));
+    const bySlug = new Map(
+      STATIC_ARTICLES.filter((article) => !databaseTitles.has(article.title)).map((article) => [
+        article.slug,
+        article,
+      ]),
+    );
+    for (const article of databaseArticles) {
+      bySlug.set(article.slug, completeShortArticle(article));
+    }
     return [...bySlug.values()].sort((a, b) =>
       (b.published_at ?? "").localeCompare(a.published_at ?? ""),
     );
@@ -152,9 +194,10 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
       .eq("published", true)
       .maybeSingle();
     if (error) throw error;
-    return (
-      (data as Article | null) ?? STATIC_ARTICLES.find((article) => article.slug === slug) ?? null
-    );
+    const article = data as Article | null;
+    return article
+      ? completeShortArticle(article)
+      : STATIC_ARTICLES.find((candidate) => candidate.slug === slug) ?? null;
   } catch (error) {
     const localArticle = STATIC_ARTICLES.find((article) => article.slug === slug);
     if (localArticle) {

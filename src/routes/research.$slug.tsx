@@ -59,7 +59,12 @@ function ArticleNotFound() {
 
 function ArticlePage() {
   const article = Route.useLoaderData();
-  const coverImage = articleImage(article.image_url, article.categories?.slug, article.title);
+  const coverImage = articleImage(
+    article.image_url,
+    article.categories?.slug,
+    article.title,
+    article.slug,
+  );
   const related = useQuery({
     queryKey: ["related", article.id],
     queryFn: () => getRelatedArticles(article.category_id, article.id),

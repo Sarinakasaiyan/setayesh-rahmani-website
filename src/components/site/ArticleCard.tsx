@@ -20,7 +20,7 @@ export function ArticleCard({ article }: { article: Article }) {
       >
         <div className="relative aspect-[16/9] overflow-hidden bg-muted">
           <img
-            src={articleImage(article.image_url, article.categories?.slug, article.title)}
+            src={articleImage(article.image_url, article.categories?.slug, article.title, article.slug)}
             alt={article.title}
             loading="lazy"
             decoding="async"
