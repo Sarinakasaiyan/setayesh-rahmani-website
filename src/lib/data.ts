@@ -212,11 +212,12 @@ export async function getRelatedArticles(
   categoryId: string | null,
   excludeId: string,
 ): Promise<Article[]> {
-  const articles = await getPublishedArticles();
-  return articles
-    .filter((article) => article.id !== excludeId)
-    .filter((article) => !categoryId || article.category_id === categoryId)
-    .slice(0, 3);
+  const articles = (await getPublishedArticles()).filter((article) => article.id !== excludeId);
+  if (!categoryId) return articles;
+
+  const sameCategory = articles.filter((article) => article.category_id === categoryId);
+  const otherCategories = articles.filter((article) => article.category_id !== categoryId);
+  return [...sameCategory, ...otherCategories];
 }
 
 export async function getAwards(): Promise<Award[]> {

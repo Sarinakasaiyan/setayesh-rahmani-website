@@ -312,6 +312,13 @@
 .profile-editor-tabs {
   scrollbar-width: thin;
 }
+.related-articles-track {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.related-articles-track::-webkit-scrollbar {
+  display: none;
+}
 .journey-section {
   background: var(--journey-surface);
 }

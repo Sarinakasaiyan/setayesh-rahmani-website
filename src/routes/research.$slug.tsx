@@ -1,6 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, ArrowRight, BookOpen, Clock } from "lucide-react";
+import { useRef } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+} from "lucide-react";
 import { readingMinutes } from "@/lib/profile";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { ArticleCard } from "@/components/site/ArticleCard";
@@ -59,6 +67,7 @@ function ArticleNotFound() {
 
 function ArticlePage() {
   const article = Route.useLoaderData();
+  const relatedTrackRef = useRef<HTMLDivElement>(null);
   const coverImage = articleImage(
     article.image_url,
     article.categories?.slug,
@@ -69,6 +78,13 @@ function ArticlePage() {
     queryKey: ["related", article.id],
     queryFn: () => getRelatedArticles(article.category_id, article.id),
   });
+  const scrollRelated = (direction: "previous" | "next") => {
+    const track = relatedTrackRef.current;
+    if (!track) return;
+    const firstCard = track.querySelector<HTMLElement>("[data-related-card]");
+    const distance = (firstCard?.offsetWidth ?? 320) + 20;
+    track.scrollBy({ left: direction === "next" ? -distance : distance, behavior: "smooth" });
+  };
 
   return (
     <SiteLayout>
@@ -137,20 +153,63 @@ function ArticlePage() {
       </article>
 
       {/* Related */}
-      <section className="mx-auto max-w-6xl px-4 pb-16">
-        <h2 className="mb-6 text-xl font-bold text-foreground">مقالات مرتبط</h2>
+      <section className="mx-auto max-w-6xl px-4 pb-16" aria-labelledby="related-articles-heading">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h2 id="related-articles-heading" className="text-xl font-bold text-foreground">
+            مقالات مرتبط
+          </h2>
+          <div className="flex shrink-0 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="مقالات قبلی"
+              onClick={() => scrollRelated("previous")}
+            >
+              <ChevronRight aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="مقالات بعدی"
+              onClick={() => scrollRelated("next")}
+            >
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
         {related.isLoading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <Skeleton className="h-64 w-full rounded-xl" />
-            <Skeleton className="h-64 w-full rounded-xl" />
-            <Skeleton className="h-64 w-full rounded-xl" />
+          <div className="related-articles-track flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3">
+            <Skeleton
+              className="h-72 min-w-0 flex-[0_0_86%] snap-start rounded-xl sm:flex-[0_0_48%] lg:flex-[0_0_32%]"
+            />
+            <Skeleton
+              className="h-72 min-w-0 flex-[0_0_86%] snap-start rounded-xl sm:flex-[0_0_48%] lg:flex-[0_0_32%]"
+            />
+            <Skeleton
+              className="h-72 min-w-0 flex-[0_0_86%] snap-start rounded-xl sm:flex-[0_0_48%] lg:flex-[0_0_32%]"
+            />
           </div>
         ) : (related.data ?? []).length === 0 ? (
           <p className="text-sm text-muted-foreground">مقاله مرتبط دیگری وجود ندارد.</p>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            ref={relatedTrackRef}
+            dir="rtl"
+            role="region"
+            aria-label="گالری مقالات مرتبط"
+            tabIndex={0}
+            className="related-articles-track flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             {(related.data ?? []).map((a) => (
-              <ArticleCard key={a.id} article={a} />
+              <div
+                key={a.id}
+                data-related-card
+                className="min-w-0 flex-[0_0_86%] snap-start sm:flex-[0_0_48%] lg:flex-[0_0_32%]"
+              >
+                <ArticleCard article={a} />
+              </div>
             ))}
           </div>
         )}
