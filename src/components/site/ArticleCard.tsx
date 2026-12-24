@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, ArrowLeft, BookOpen, Clock } from "lucide-react";
+import { CalendarDays, ArrowLeft, Clock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useCardEffects } from "./useCardEffects";
@@ -19,21 +19,15 @@ export function ArticleCard({ article }: { article: Article }) {
         className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="relative aspect-[16/9] overflow-hidden bg-muted">
-          {article.image_url ? (
-            <img
-              src={articleImage(article.image_url) ?? undefined}
-              alt={article.title}
-              loading="lazy"
-              decoding="async"
-              width={640}
-              height={360}
-              className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          ) : (
-            <div className="flex size-full items-center justify-center text-muted-foreground">
-              <BookOpen className="size-10" />
-            </div>
-          )}
+          <img
+            src={articleImage(article.image_url, article.categories?.slug, article.title)}
+            alt={article.title}
+            loading="lazy"
+            decoding="async"
+            width={640}
+            height={360}
+            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
         </div>
         <CardContent className="p-5">
           <div className="flex flex-wrap items-center gap-2">

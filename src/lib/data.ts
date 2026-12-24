@@ -3,15 +3,29 @@ import { supabase } from "@/integrations/supabase/client";
 import brainImage from "@/assets/neuroscience.jpg";
 import learningImage from "@/assets/deep-learning.jpg";
 import computationalImage from "@/assets/computational.jpg";
+import precisionFmriImage from "@/assets/precision-fmri.jpg";
+import scalpEegImage from "@/assets/scalp-eeg.jpg";
 import { STATIC_ARTICLES } from "@/lib/static-articles";
 
-export function articleImage(value: string | null): string | null {
+export function articleImage(
+  value: string | null,
+  categorySlug?: string | null,
+  title?: string,
+): string {
   const assets: Record<string, string> = {
     "asset:neuroscience": brainImage,
     "asset:deep-learning": learningImage,
     "asset:computational": computationalImage,
+    "asset:precision-fmri": precisionFmriImage,
+    "asset:scalp-eeg": scalpEegImage,
   };
-  return value ? (assets[value] ?? value) : null;
+  if (value) return assets[value] ?? value;
+
+  const topic = `${categorySlug ?? ""} ${title ?? ""}`.toLowerCase();
+  if (/deep-learning|یادگیری عمیق|شبکه‌های عصبی مصنوعی/.test(topic)) return learningImage;
+  if (/computational|تحلیل داده|روش تحقیق|محاسباتی|مدل/.test(topic)) return computationalImage;
+  if (/neuroscience|brain|مغز|عصب/.test(topic)) return brainImage;
+  return computationalImage;
 }
 
 export type Category = {
@@ -37,6 +51,7 @@ export type Article = {
   created_at: string;
   updated_at: string;
   categories?: Pick<Category, "id" | "name" | "slug"> | null;
+  source?: { label: string; url: string };
 };
 
 export type Award = {

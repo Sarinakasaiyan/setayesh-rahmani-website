@@ -59,6 +59,7 @@ function ArticleNotFound() {
 
 function ArticlePage() {
   const article = Route.useLoaderData();
+  const coverImage = articleImage(article.image_url, article.categories?.slug, article.title);
   const related = useQuery({
     queryKey: ["related", article.id],
     queryFn: () => getRelatedArticles(article.category_id, article.id),
@@ -98,16 +99,14 @@ function ArticlePage() {
           )}
         </header>
 
-        {article.image_url && (
-          <img
-            src={articleImage(article.image_url) ?? undefined}
-            alt={article.title}
-            width={768}
-            height={432}
-            decoding="async"
-            className="mt-8 aspect-video w-full rounded-2xl object-cover"
-          />
-        )}
+        <img
+          src={coverImage}
+          alt={article.title}
+          width={768}
+          height={432}
+          decoding="async"
+          className="mt-8 aspect-video w-full rounded-2xl object-cover"
+        />
 
         {article.content ? (
           <div className="mt-8 whitespace-pre-line text-base leading-9 text-foreground">
@@ -115,6 +114,20 @@ function ArticlePage() {
           </div>
         ) : (
           <p className="mt-8 text-muted-foreground">متن کامل این مقاله به‌زودی منتشر می‌شود.</p>
+        )}
+
+        {article.source && (
+          <aside className="mt-8 rounded-2xl border border-border bg-muted/30 p-5">
+            <p className="text-sm font-semibold text-foreground">منبع پژوهش</p>
+            <a
+              href={article.source.url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-block text-sm leading-7 text-primary underline-offset-4 hover:underline"
+            >
+              {article.source.label}
+            </a>
+          </aside>
         )}
       </article>
 
