@@ -5,6 +5,8 @@ import {
   Mail,
   Award,
   FlaskConical,
+  CalendarDays,
+  Sparkles,
   Brain,
   Network,
   Cpu,
@@ -23,6 +25,7 @@ import { ArticleCard } from "@/components/site/ArticleCard";
 import { ArticleCardSkeleton, EmptyState } from "@/components/site/States";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   getAbout,
   getCategories,
@@ -30,7 +33,105 @@ import {
   getAwards,
   getResearchActivities,
   formatDateFa,
+  type Award as AwardRecord,
+  type ResearchActivity,
 } from "@/lib/data";
+
+type Highlight = Pick<AwardRecord | ResearchActivity, "title" | "description" | "date">;
+
+function HighlightCard({ item, kind }: { item: Highlight; kind: "activity" | "award" }) {
+  const Icon = kind === "award" ? Award : FlaskConical;
+
+  return (
+    <Card className="group h-full rounded-2xl border-border/70 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg">
+      <CardContent className="flex gap-4 p-5 md:p-6">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-primary/10 bg-gradient-to-br from-primary/15 via-primary/10 to-transparent text-primary transition-transform duration-300 group-hover:scale-105">
+          <Icon className="size-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+            <h4 className="min-w-0 flex-1 text-sm font-bold leading-7 text-foreground md:text-base md:leading-8">
+              {item.title}
+            </h4>
+            {item.date && (
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-muted/60 px-2.5 py-1 text-[0.7rem] font-medium text-muted-foreground">
+                <CalendarDays className="size-3.5" aria-hidden="true" />
+                {formatDateFa(item.date)}
+              </span>
+            )}
+          </div>
+          {item.description && (
+            <p className="mt-2 text-sm leading-7 text-muted-foreground">{item.description}</p>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function HighlightGroup({
+  title,
+  description,
+  kind,
+  items,
+  loading,
+  emptyMessage,
+}: {
+  title: string;
+  description: string;
+  kind: "activity" | "award";
+  items: Highlight[];
+  loading: boolean;
+  emptyMessage: string;
+}) {
+  const Icon = kind === "award" ? Award : FlaskConical;
+  const headingId = kind === "award" ? "awards-heading" : "activities-heading";
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="rounded-[1.75rem] border border-border/70 bg-background/65 p-4 shadow-sm md:p-6"
+    >
+      <div className="mb-5 flex items-center justify-between gap-4 border-b border-border/70 pb-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 text-primary ring-1 ring-inset ring-primary/10">
+            <Icon className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h3 id={headingId} className="text-lg font-extrabold text-foreground md:text-xl">
+              {title}
+            </h3>
+            <p className="mt-1 text-xs leading-6 text-muted-foreground md:text-sm">{description}</p>
+          </div>
+        </div>
+        {!loading && (
+          <span className="shrink-0 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
+            {items.length.toLocaleString("fa-IR")} مورد
+          </span>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="space-y-3" aria-busy="true" aria-label={`در حال دریافت ${title}`}>
+          <Skeleton className="h-28 rounded-2xl" />
+          <Skeleton className="h-28 rounded-2xl" />
+        </div>
+      ) : items.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-border bg-background/50 px-5 py-8 text-center text-sm text-muted-foreground">
+          {emptyMessage}
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {items.map((item, index) => (
+            <ScrollReveal key={`${kind}-${item.title}-${index}`}>
+              <HighlightCard item={item} kind={kind} />
+            </ScrollReveal>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -129,7 +230,10 @@ function HomePage() {
               </div>
             )}
           </div>
-          <div className="hero-visual-column animate-fade-up shrink-0" style={{ animationDelay: "0.15s" }}>
+          <div
+            className="hero-visual-column animate-fade-up shrink-0"
+            style={{ animationDelay: "0.15s" }}
+          >
             <div className="hero-visual-stage">
               <div className="hero-orbit hero-orbit--outer" aria-hidden="true" />
               <div className="hero-orbit hero-orbit--inner" aria-hidden="true" />
@@ -218,98 +322,51 @@ function HomePage() {
         failed={about.isError || articles.isError || activities.isError || awards.isError}
       />
 
-      {/* Research activities */}
-      <ScrollReveal>
-        <section className="bg-secondary/50 py-14">
-          <div className="mx-auto max-w-6xl px-4">
-            <h2 className="mb-8 flex items-center gap-2 text-2xl font-bold text-foreground">
-              <FlaskConical className="size-6 text-primary" />
-              فعالیت‌های پژوهشی
-            </h2>
-            {activities.isLoading ? (
-              <div className="grid gap-4 md:grid-cols-2">
-                <ArticleCardSkeleton />
-                <ArticleCardSkeleton />
-              </div>
-            ) : (activities.data ?? []).length === 0 ? (
-              <EmptyState title="فعالیتی ثبت نشده است" />
-            ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {(activities.data ?? []).slice(0, 4).map((act) => (
-                  <Card
-                    key={act.id}
-                    className="transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
-                  >
-                    <CardContent className="p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="font-bold text-foreground">{act.title}</h3>
-                        {act.date && (
-                          <span className="shrink-0 text-xs text-muted-foreground">
-                            {formatDateFa(act.date)}
-                          </span>
-                        )}
-                      </div>
-                      {act.description && (
-                        <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                          {act.description}
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      </ScrollReveal>
-
-      {/* Awards */}
-      <ScrollReveal>
-        <section className="mx-auto max-w-6xl px-4 py-14">
-          <h2 className="mb-8 flex items-center gap-2 text-2xl font-bold text-foreground">
-            <Award className="size-6 text-primary" />
-            افتخارات و جوایز
-          </h2>
-          {awards.isLoading ? (
-            <div className="grid gap-4 md:grid-cols-2">
-              <ArticleCardSkeleton />
-              <ArticleCardSkeleton />
-            </div>
-          ) : (awards.data ?? []).length === 0 ? (
-            <EmptyState title="افتخاری ثبت نشده است" />
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {(awards.data ?? []).map((award) => (
-                <Card
-                  key={award.id}
-                  className="transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+      <section
+        aria-labelledby="highlights-heading"
+        className="border-y border-border bg-secondary/35 py-14 md:py-16"
+      >
+        <div className="mx-auto max-w-6xl px-4">
+          <ScrollReveal>
+            <div className="mb-9 flex flex-col gap-3">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                کارنامه علمی
+              </span>
+              <div>
+                <h2
+                  id="highlights-heading"
+                  className="text-2xl font-bold leading-relaxed text-foreground md:text-3xl"
                 >
-                  <CardContent className="flex gap-4 p-5">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-                      <Award className="size-5" />
-                    </span>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-bold text-foreground">{award.title}</h3>
-                        {award.date && (
-                          <span className="text-xs text-muted-foreground">
-                            {formatDateFa(award.date)}
-                          </span>
-                        )}
-                      </div>
-                      {award.description && (
-                        <p className="mt-1 text-sm leading-7 text-muted-foreground">
-                          {award.description}
-                        </p>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                  دستاوردها و فعالیت‌های پژوهشی
+                </h2>
+                <p className="mt-1 max-w-2xl text-sm leading-7 text-muted-foreground md:text-base">
+                  مروری بر پروژه‌ها، مشارکت‌ها و افتخارات ثبت‌شده در مسیر علمی.
+                </p>
+              </div>
             </div>
-          )}
-        </section>
-      </ScrollReveal>
+          </ScrollReveal>
+
+          <div className="grid items-start gap-5 lg:grid-cols-2 lg:gap-6">
+            <HighlightGroup
+              title="فعالیت‌های پژوهشی"
+              description="پروژه‌ها و مشارکت‌های علمی"
+              kind="activity"
+              items={(activities.data ?? []).slice(0, 4)}
+              loading={activities.isLoading}
+              emptyMessage="فعالیت پژوهشی ثبت‌شده‌ای وجود ندارد."
+            />
+            <HighlightGroup
+              title="افتخارات و جوایز"
+              description="دستاوردها و تقدیرهای علمی"
+              kind="award"
+              items={(awards.data ?? []).slice(0, 4)}
+              loading={awards.isLoading}
+              emptyMessage="افتخار یا جایزه‌ای ثبت‌شده نیست."
+            />
+          </div>
+        </div>
+      </section>
     </SiteLayout>
   );
 }
